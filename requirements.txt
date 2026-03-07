@@ -13,3 +13,6 @@ numpy
 #python -m src.evaluation.save_baselines
 #python -m src.evaluation.compare_results
 #python -m src.experiments.train_one_model --model classiccnn
+#python -m src.evaluation.predict_single_image \
+#--image dataset/processed/train/Endometri/endo2.jpg \
+#--model saved_models/resnet50_best_finetuned.keras
