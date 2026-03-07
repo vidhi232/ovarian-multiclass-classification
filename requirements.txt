@@ -1,0 +1,14 @@
+tensorflow
+kagglehub
+scikit-learn
+matplotlib
+pandas
+pillow
+numpy
+#python -m src.experiments.train_one_model --model resnet50
+#python -m src.experiments.train_one_model --model densenet121
+#python -m src.experiments.train_one_model --model efficientnetb0
+#python -m src.experiments.train_one_model --model efficientnetv2b0
+#python -m src.experiments.train_one_model --model convnexttiny
+#python -m src.evaluation.save_baselines
+#python -m src.evaluation.compare_results
