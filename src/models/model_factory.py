@@ -1,9 +1,15 @@
 import tensorflow as tf
 from src.config import IMG_SIZE
 from src.models.backbones import get_backbone_and_preprocess
+from src.models.classic_cnn import build_classic_cnn
 
 
 def build_model(model_name: str, num_classes: int):
+    # Classic CNN (no transfer learning)
+    if model_name == "classiccnn":
+        model = build_classic_cnn(num_classes)
+        return model, None
+
     backbone, preprocess = get_backbone_and_preprocess(model_name, IMG_SIZE)
 
     data_augmentation = tf.keras.Sequential([
@@ -37,6 +43,15 @@ def compile_model(model, learning_rate: float):
 
 
 def unfreeze_top_layers(model, backbone, fine_tune_at: int, learning_rate: float):
+    # Classic CNN has no pretrained backbone to fine-tune
+    if backbone is None:
+        model.compile(
+            optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate),
+            loss="categorical_crossentropy",
+            metrics=["accuracy"]
+        )
+        return model
+
     backbone.trainable = True
 
     for layer in backbone.layers[:fine_tune_at]:

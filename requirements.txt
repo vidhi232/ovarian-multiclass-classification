@@ -12,3 +12,4 @@ numpy
 #python -m src.experiments.train_one_model --model convnexttiny
 #python -m src.evaluation.save_baselines
 #python -m src.evaluation.compare_results
+#python -m src.experiments.train_one_model --model classiccnn

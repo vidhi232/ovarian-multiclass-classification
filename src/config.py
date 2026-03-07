@@ -46,6 +46,7 @@ FINE_TUNE_AT = {
 }
 
 MODEL_NAMES = [
+    "classiccnn",
     "mobilenetv2",
     "resnet50",
     "densenet121",

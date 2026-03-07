@@ -30,6 +30,50 @@ def train_and_evaluate_model(model_name, train_ds, val_ds, test_ds, class_names,
         callbacks=get_phase1_callbacks(phase1_best_path)
     )
 
+    # Special case: classic CNN has no pretrained backbone, so no fine-tuning stage
+    if model_name == "classiccnn":
+        print("Classic CNN detected: skipping fine-tuning phase.")
+
+        model.save(final_model_path)
+
+        print("Loading best phase 1 checkpoint for test evaluation...")
+        best_model = tf.keras.models.load_model(phase1_best_path)
+
+        test_loss, test_acc = best_model.evaluate(test_ds, verbose=1)
+
+        y_true = []
+        y_pred = []
+
+        for images, labels in test_ds:
+            preds = best_model.predict(images, verbose=0)
+            y_true.extend(np.argmax(labels.numpy(), axis=1))
+            y_pred.extend(np.argmax(preds, axis=1))
+
+        report_dict = evaluate_predictions(
+            y_true=y_true,
+            y_pred=y_pred,
+            class_names=class_names,
+            model_name=model_name,
+            save_dir=REPORTS_DIR
+        )
+
+        summary = {
+            "model_name": model_name,
+            "test_loss": float(test_loss),
+            "test_accuracy": float(test_acc),
+            "macro_precision": float(report_dict["macro avg"]["precision"]),
+            "macro_recall": float(report_dict["macro avg"]["recall"]),
+            "macro_f1": float(report_dict["macro avg"]["f1-score"]),
+            "weighted_f1": float(report_dict["weighted avg"]["f1-score"]),
+            "class_names": class_names
+        }
+
+        save_json(summary, REPORTS_DIR / f"{model_name}_summary.json")
+
+        print(f"{model_name} test accuracy: {test_acc:.4f}")
+        return summary
+
+    # Transfer learning models continue with fine-tuning
     print("Phase 2: Fine-tuning top layers...")
     model = unfreeze_top_layers(
         model=model,
